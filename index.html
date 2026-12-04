@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشغل فيديو مستمر</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* غيّرها إلى cover إذا أردت ملء الشاشة بالكامل */
+        }
+    </style>
+</head>
+<body>
+
+    <video id="videoPlayer" autoplay muted controls playsinline></video>
+
+    <script>
+        // ضع روابط ملفات MP4 المباشرة هنا
+        const videos = [
+            "https://videos.footballia.net/uploads/video/source_file/82158/Kuwait_Saudi_Arabia_2000_Asian_Cup__24_october_Quarter_finals.mp4",
+            "https://videos.footballia.net/uploads/video/source_file/81255/China_-_Arabia-1_edit.mp4",
+            "https://videos.footballia.net/uploads/video/source_file/11551/1988-12-18_South_Korea_vs_Saudi_Arabia.mp4",
+            "https://videos.footballia.net/uploads/video/source_file/11296/1980-09-30_Kuwait_v._South_Korea.mp4",
+            "https://videos.footballia.net/uploads/video/source_file/37384/Saudi_Arabia_China_Asian_Cup_1996__Quarter_finals____16_december_1996.mp4",
+            "https://videos.footballia.net/uploads/video/source_file/76132/2004_S._Arabia_-_Iraq_-_1.mp4",
+            "https://videos.footballia.net/uploads/video/source_file/76136/2004_S._Arabia_-_Iraq_-_2.mp4",
+            "https://videos.footballia.net/uploads/video/source_file/28290/2007_Japan_-_S._Arabia.mp4",
+            "https://videos.footballia.net/uploads/video/source_file/19933/2007-07-29_Iraq_vs_Saudi_Arabia.mp4",
+            "https://videos.footballia.net/uploads/video/source_file/18035/2019_S._Arabia_-_Qatar_-_1.mp4",
+            "https://videos.footballia.net/uploads/video/source_file/18036/2019_S._Arabia_-_Qatar_-_2.mp4",
+        ];
+
+        let currentIndex = 0;
+        const player = document.getElementById('videoPlayer');
+
+        function playVideo(index) {
+            player.src = videos[index];
+            player.load();
+            player.play().catch(error => {
+                console.log("تم منع التشغيل التلقائي:", error);
+            });
+        }
+
+        // الانتقال للفيديو التالي عند انتهاء الحالي
+        player.addEventListener('ended', () => {
+            currentIndex++;
+            // العودة لأول فيديو عند انتهاء القائمة
+            if (currentIndex >= videos.length) {
+                currentIndex = 0;
+            }
+            playVideo(currentIndex);
+        });
+
+        // تجاوز الفيديو تلقائياً في حال وجود رابط معطل
+        player.addEventListener('error', () => {
+            console.log("خطأ في تحميل الفيديو، جاري الانتقال للتالي...");
+            currentIndex = (currentIndex + 1) % videos.length;
+            playVideo(currentIndex);
+        });
+
+        // بدء تشغيل أول فيديو
+        playVideo(currentIndex);
+    </script>
+
+</body>
+</html>
